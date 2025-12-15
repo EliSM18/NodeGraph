@@ -1,0 +1,45 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Logs
+logs/
+*.log
+
+# Runtime data
+pids/
+*.pid
+*.seed
+
+# Coverage
+coverage/
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+
+# Build outputs
+dist/
+build/
+
+# Cache
+.cache/
+.tmp/
+
+# OrientDB local databases (do not commit large DB files)
+# Ajusta la ruta si fuera dentro del repo
+orientdb-data/
+
+# Misc
+*.tar
+*.zip

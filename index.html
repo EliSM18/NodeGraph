@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grafo Social Simple</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.prod.js"></script>
+</head>
+<body>
+
+    <div id="app">
+        <h1>🕸️ Red Social de Grafos</h1>
+
+        <div class="card">
+            <h2>1. Crear Usuario</h2>
+            <input v-model="nuevoUsuario.nombre" placeholder="Nombre (ej. Carlos)">
+            <input v-model="nuevoUsuario.edad" type="number" placeholder="Edad">
+            <button @click="crearUsuario">Crear Nodo</button>
+            <p class="mensaje" v-if="msjUsuario">{{ msjUsuario }}</p>
+        </div>
+
+        <div class="card">
+            <h2>2. Seguir (Crear Arista)</h2>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <input v-model="relacion.origen" placeholder="¿Quién sigue? (ej. Carlos)">
+                <span>➡️ SIGUE A ➡️</span>
+                <input v-model="relacion.destino" placeholder="¿A quién? (ej. Ana)">
+            </div>
+            <br>
+            <button @click="crearRelacion">Conectar Nodos</button>
+            <p class="mensaje" v-if="msjRelacion">{{ msjRelacion }}</p>
+        </div>
+
+        <div class="card">
+            <h2>3. Modificar Usuario</h2>
+            <input v-model="modificar.nombreActual" placeholder="Nombre actual">
+            <input v-model="modificar.nuevoNombre" placeholder="Nuevo nombre (opcional)">
+            <input v-model="modificar.edad" type="number" placeholder="Nueva edad (opcional)">
+            <button @click="modificarUsuario">Actualizar</button>
+            <p class="mensaje" v-if="msjModificar">{{ msjModificar }}</p>
+        </div>
+
+        <div class="card" style="border-left: 5px solid #e74c3c;">
+            <h2>4. Eliminar Usuario</h2>
+            <input v-model="eliminar.nombre" placeholder="Nombre del usuario">
+            <button @click="eliminarUsuario" style="background-color: #e74c3c;">Eliminar Nodo</button>
+            <p class="mensaje" v-if="msjEliminar" style="color: #e74c3c;">{{ msjEliminar }}</p>
+        </div>
+
+        <div class="card" style="border-left: 5px solid #3498db;">
+            <h2>5. Motor de Recomendación</h2>
+            <p>Descubre amigos de tus amigos que tú no sigues.</p>
+            <input v-model="usuarioConsulta" placeholder="Nombre usuario (ej. Carlos)">
+            <button @click="obtenerRecomendaciones">🔍 Buscar Recomendaciones</button>
+
+            <div v-if="recomendaciones.length > 0">
+                <h3>Resultados:</h3>
+                <ul>
+                    <li v-for="persona in recomendaciones" :key="persona">
+                        👤 <strong>{{ persona }}</strong>
+                    </li>
+                </ul>
+            </div>
+            <p v-else-if="busquedaRealizada" style="color: gray; margin-top: 10px;">
+                No hay recomendaciones (o ya sigues a todos en tu red).
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    // Datos para formularios
+                    nuevoUsuario: { nombre: '', edad: '' },
+                    relacion: { origen: '', destino: '' },
+                    modificar: { nombreActual: '', nuevoNombre: '', edad: '' },
+                    eliminar: { nombre: '' },
+                    usuarioConsulta: '',
+                    
+                    // Datos para UI
+                    msjUsuario: '',
+                    msjRelacion: '',
+                    msjModificar: '',
+                    msjEliminar: '',
+                    recomendaciones: [],
+                    busquedaRealizada: false,
+                    
+                    // URL de tu API Node.js
+                    apiUrl: 'http://localhost:3000/api'
+                }
+            },
+            methods: {
+                async crearUsuario() {
+                    if(!this.nuevoUsuario.nombre) return;
+                    try {
+                        const res = await fetch(`${this.apiUrl}/usuario`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(this.nuevoUsuario)
+                        });
+                        const data = await res.json();
+                        this.msjUsuario = `✅ ${data.mensaje}`;
+                        this.nuevoUsuario = { nombre: '', edad: '' }; // Limpiar form
+                        setTimeout(() => this.msjUsuario = '', 3000);
+                    } catch (e) { alert("Error conectando a API"); }
+                },
+
+                async crearRelacion() {
+                    if(!this.relacion.origen || !this.relacion.destino) return;
+                    try {
+                        const res = await fetch(`${this.apiUrl}/seguir`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                nombre_origen: this.relacion.origen,
+                                nombre_destino: this.relacion.destino
+                            })
+                        });
+                        const data = await res.json();
+                        this.msjRelacion = `🔗 ${data.mensaje}`;
+                        this.relacion = { origen: '', destino: '' };
+                        setTimeout(() => this.msjRelacion = '', 3000);
+                    } catch (e) { alert("Error conectando a API"); }
+                },
+
+                async modificarUsuario() {
+                    if(!this.modificar.nombreActual) return;
+                    if(!this.modificar.nuevoNombre && !this.modificar.edad) {
+                        alert("Debes proporcionar al menos un campo para modificar");
+                        return;
+                    }
+                    try {
+                        const body = {};
+                        if(this.modificar.nuevoNombre) body.nuevoNombre = this.modificar.nuevoNombre;
+                        if(this.modificar.edad) body.edad = parseInt(this.modificar.edad);
+
+                        const res = await fetch(`${this.apiUrl}/usuario/${this.modificar.nombreActual}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(body)
+                        });
+                        const data = await res.json();
+                        this.msjModificar = `✏️ ${data.mensaje}`;
+                        this.modificar = { nombreActual: '', nuevoNombre: '', edad: '' };
+                        setTimeout(() => this.msjModificar = '', 3000);
+                    } catch (e) { alert("Error conectando a API"); }
+                },
+
+                async eliminarUsuario() {
+                    if(!this.eliminar.nombre) return;
+                    if(!confirm(`¿Estás seguro de eliminar a ${this.eliminar.nombre}?`)) return;
+                    
+                    try {
+                        const res = await fetch(`${this.apiUrl}/usuario/${this.eliminar.nombre}`, {
+                            method: 'DELETE'
+                        });
+                        const data = await res.json();
+                        this.msjEliminar = `🗑️ ${data.mensaje}`;
+                        this.eliminar = { nombre: '' };
+                        setTimeout(() => this.msjEliminar = '', 3000);
+                    } catch (e) { alert("Error conectando a API"); }
+                },
+
+                async obtenerRecomendaciones() {
+                    if(!this.usuarioConsulta) return;
+                    try {
+                        const res = await fetch(`${this.apiUrl}/recomendaciones/${this.usuarioConsulta}`);
+                        const data = await res.json();
+                        console.log('Respuesta del servidor:', data);
+                        console.log('Recomendaciones:', data.recomendaciones);
+                        this.recomendaciones = data.recomendaciones || [];
+                        this.busquedaRealizada = true;
+                    } catch (e) { 
+                        console.error('Error:', e);
+                        alert("Error obteniendo datos: " + e.message); 
+                    }
+                }
+            }
+        }).mount('#app');
