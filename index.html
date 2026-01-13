@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Grafo Social Simple</title>
     <link rel="stylesheet" href="styles.css">
-    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.prod.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
 
     <div id="app">
-        <h1>🕸️ Red Social de Grafos</h1>
+        <h1> Red Social de Grafos</h1>
 
         <div class="card">
             <h2>1. Crear Usuario</h2>
@@ -58,7 +58,7 @@
                 <h3>Resultados:</h3>
                 <ul>
                     <li v-for="persona in recomendaciones" :key="persona">
-                        👤 <strong>{{ persona }}</strong>
+                        👤 <strong>Recomendación: {{ persona }}</strong>
                     </li>
                 </ul>
             </div>
@@ -90,7 +90,7 @@
                     busquedaRealizada: false,
                     
                     // URL de tu API Node.js
-                    apiUrl: 'http://localhost:3000/api'
+                    apiUrl: 'http://localhost:3000'
                 }
             },
             methods: {
@@ -181,3 +181,6 @@
                 }
             }
         }).mount('#app');
+    </script>
+</body>
+</html>

@@ -10,11 +10,25 @@ const server = OrientDB({
 });
 
 // Conexión a la base de datos
-const db = server.use({
-   name:     process.env.ORIENTDB_DB_NAME || 'nodegraph',
-   username: process.env.ORIENTDB_DB_USER || 'root',
-   password: process.env.ORIENTDB_DB_PASSWORD || 'lis'
-});
+let db = null;
+
+async function connectDB() {
+   try {
+      db = server.use({
+         name:     process.env.ORIENTDB_DB_NAME || 'nodegraph',
+         username: process.env.ORIENTDB_DB_USER || 'root',
+         password: process.env.ORIENTDB_DB_PASSWORD || 'lis'
+      });
+      
+      // Verificar que la conexión es válida
+      const result = await db.query("SELECT 1");
+      console.log('✓ Conexión a OrientDB establecida correctamente');
+      return true;
+   } catch (error) {
+      console.error('✗ Error conectando a OrientDB:', error.message);
+      process.exit(1);
+   }
+}
 
 // Inicialización de esquema (clases y propiedades) si no existen
 async function initSchema() {
@@ -41,4 +55,4 @@ async function initSchema() {
    }
 }
 
-module.exports = { db, initSchema };
+module.exports = { db: () => db, initSchema, connectDB };
